@@ -536,7 +536,7 @@ function bCook(){
  document.querySelectorAll('[data-qty]').forEach(function(i){fillIng(i.dataset.qty);i.oninput=function(){fillIng(i.dataset.qty);updCook()}});
  document.querySelectorAll('[data-cook]').forEach(function(i){i.oninput=updCook})
 }
-var REMINDERS=[['07:30','Lun,Mer,Ven,Dim','⚖️ Pesée'],['07:45','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Grand verre d\'eau + petit-déj'],['10:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau'],['12:15','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Déjeuner : réchauffe ta boîte'],['15:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🥣 Collation + verre d\'eau'],['17:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau'],['18:00','Lun','🏋️ Séance A'],['18:00','Mer','🏋️ Séance B'],['18:00','Ven','🏋️ Séance C'],['18:00','Mar,Jeu,Sam','🚶 Cardio doux 35 à 40 min'],['19:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Dîner : réchauffe ta boîte'],['21:00','Mer,Jeu,Ven,Sam','❄️ Sors les 2 boîtes de demain du congélateur'],['21:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','✅ Bilan du soir : une tape'],['22:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','😴 Au lit avant minuit'],['10:00','Sam','🛒 Courses de la semaine'],['10:00','Dim','🍳 Cuisine du dimanche (≈ 2 h 30)'],['20:00','Dim','📈 Bilan de la semaine']];
+var REMINDERS=[['07:30','Lun,Mer,Ven,Dim','⚖️ Pesée','À jeun, après les toilettes. Ouvre l\'appli, onglet Suivi, +0,1 / -0,1 puis Enregistrer.'],['07:45','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Grand verre d\'eau + petit-déj','Un grand verre d\'eau, puis petit-déj frais (onglet Cuisine, Recettes).'],['10:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1 litre bu à midi.'],['12:15','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Déjeuner : réchauffe ta boîte','Chauffe à cœur. Mange assis, sans écran si possible.'],['15:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🥣 Collation + verre d\'eau','Skyr, œufs durs ou yaourt grec. Pas de grignotage hors collation.'],['17:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1,5 litre bu à 17 h 30.'],['18:00','Lun','🏋️ Séance A','Squat, développé couché, rowing, fentes, planche. Onglet Sport.'],['18:00','Mer','🏋️ Séance B','Soulevé roumain, épaules, tirage, pont fessier, gainage. Onglet Sport.'],['18:00','Ven','🏋️ Séance C','Presse ou bulgare, pompes, tirage, curl/triceps, relevés de jambes. Onglet Sport.'],['18:00','Mar,Jeu,Sam','🚶 Cardio doux 35 à 40 min','Marche rapide ou vélo, tu dois pouvoir parler. Ou 8 000 à 10 000 pas.'],['19:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Dîner : réchauffe ta boîte','Chauffe à cœur. Pas de deuxième assiette.'],['21:00','Mer,Jeu,Ven,Sam','❄️ Sors les 2 boîtes de demain du congélateur','Mets-les au frigo pour qu\'elles décongèlent cette nuit.'],['21:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','✅ Bilan du soir : une tape','Ouvre l\'appli : Tout bon, Presque ou Raté. C\'est tout.'],['22:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','😴 Au lit avant minuit','7 heures de sommeil minimum : ça aide à perdre du poids.'],['10:00','Sam','🛒 Courses de la semaine','Onglet Cuisine, Courses. Surgelé en premier.'],['10:00','Dim','🍳 Cuisine du dimanche (≈ 2 h 30)','Onglet Cuisine, Recettes. Four 200 °C d\'abord. Pèse les boîtes.'],['20:00','Dim','📈 Bilan de la semaine','Regarde ta courbe de poids (moyenne sur 7 jours), pas le chiffre d\'un jour.']];
 function vRappels(){
  var h='<h2>Tes rappels</h2><div class="card"><p class="note" style="margin:0 0 8px">Ils sonnent sur ton téléphone via le fichier calendrier (voir comment l\u2019ajouter avec Claude). Tu n\u2019as rien à noter à la main.</p>';
  REMINDERS.forEach(function(r){h+='<div class="meal"><div class="row"><b>'+esc(r[2])+'</b><span class="pill">'+r[0]+'</span></div><span>'+esc(r[1].replace(/Lun,Mar,Mer,Jeu,Ven,Sam,Dim/,'Tous les jours'))+'</span></div>'});
@@ -545,6 +545,24 @@ function vRappels(){
 function vTrack(){return vWeight()+vRappels()+vSet()}
 function bTrack(){bWeight();bSet()}
 
+function scheduleNative(){
+ var C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
+ var LN=C.Plugins&&C.Plugins.LocalNotifications;if(!LN)return;
+ var WD={Dim:1,Lun:2,Mar:3,Mer:4,Jeu:5,Ven:6,Sam:7};
+ LN.requestPermissions().then(function(p){
+  if(p.display!=='granted')return;
+  return LN.getPending().then(function(pe){return pe.notifications&&pe.notifications.length?LN.cancel({notifications:pe.notifications}):null}).then(function(){
+   var list=[],id=1;
+   REMINDERS.forEach(function(r){
+    if(r[0]==='12:15'||r[0]==='19:30')return;
+    var hm=r[0].split(':'),h=+hm[0],mi=+hm[1],days=r[1].split(',');
+    if(days.length===7)list.push({id:id++,title:r[2],body:r[3]||'',schedule:{on:{hour:h,minute:mi}}});
+    else days.forEach(function(dn){list.push({id:id++,title:r[2],body:r[3]||'',schedule:{on:{weekday:WD[dn],hour:h,minute:mi}}})})});
+   var now=new Date();
+   for(var i=0;i<18;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),pl=planAt(d);
+    [[12,15,'Déjeuner',pl[0]],[19,30,'Dîner',pl[1]]].forEach(function(m){var at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),m[0],m[1]);if(at>now)list.push({id:id++,title:'🍱 '+m[2]+' : '+DISHES[m[3]].n,body:'Réchauffe ta boîte. Chauffe à cœur.',schedule:{at:at}})})}
+   return LN.schedule({notifications:list})})}).catch(function(){})
+}
 function render(){
  var V={today:[vToday,bToday],sport:[vSport,bSport],cook:[vCook,bCook],track:[vTrack,bTrack]}[TAB];
  document.getElementById('app').innerHTML=V[0]();V[1]();renderNav();
@@ -552,6 +570,7 @@ function render(){
 }
 render();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}
+scheduleNative();document.addEventListener('visibilitychange',function(){if(!document.hidden)scheduleNative()});
 })();
 </script>
 </body>
