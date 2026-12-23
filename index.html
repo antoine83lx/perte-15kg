@@ -89,11 +89,11 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 var PLAN={
  1:['Séance A','Force · corps entier','A'],
- 2:['Marche','45 min ou 8–10 000 pas',null],
+ 2:['Séance D','Circuit · 5 tours · 25 min','D'],
  3:['Séance B','Force · corps entier','B'],
  4:['Cardio doux','35 min zone 2',null],
  5:['Séance C','Force · corps entier','C'],
- 6:['Cardio doux','40 min zone 2 ou longue marche',null],
+ 6:['Séance G','EMOM · 20 min','G'],
  0:['Repos actif','Marche tranquille · pesée · préparer les repas',null]
 };
 
@@ -133,9 +133,34 @@ var SEANCES={
   ['Fente arrière, kettlebell en rack','3 × 8–10 / jambe','Kettlebell contre l\u2019épaule, un pas en arrière, genou près du sol.'],
   ['Swing une main','4 × 10 / main','Même geste que le swing à deux mains. Change de main en haut.'],
   ['Halo autour de la tête','3 × 8 / sens','Coudes près du corps, ventre serré. Mobilité des épaules.'],
-  ['Relevés de jambes allongé','3 × 12–15','Bas du dos collé au sol.']]}
+  ['Relevés de jambes allongé','3 × 12–15','Bas du dos collé au sol.']]},
+ D:{home:[
+  ['Rowing un bras','5 / bras','Penché, dos plat, tire le coude vers la hanche.'],
+  ['Clean','5 / bras','Le kettlebell monte contre l\u2019épaule, poignet droit.'],
+  ['Swing à deux mains','5','Les hanches poussent, pas les bras.'],
+  ['Goblet squat','5','Kettlebell contre la poitrine, descends bas.'],
+  ['Curl biceps','5','Coudes collés, sans élan.'],
+  ['Extension triceps','5','Kettlebell derrière la tête, coudes serrés.'],
+  ['Pullover','5','Allongé au sol, bras tendus au-dessus puis derrière la tête.'],
+  ['Halo alterné','10 (5 par sens)','Autour de la tête, ventre serré.'],
+  ['Pompes','10','Mains surélevées si besoin. Corps en planche.']]},
+ E:{home:[
+  ['Goblet squat lent','4 × 10','Descente 4 secondes, pause 1 seconde en bas.'],
+  ['Soulevé roumain une jambe','3 × 8 / jambe','Kettlebell dans la main opposée, dos plat.'],
+  ['Fente arrière, kettlebell en rack','3 × 8 / jambe','Un pas en arrière, genou près du sol.'],
+  ['Pont fessier, kettlebell sur les hanches','3 × 15','Pause 1 seconde en haut, fessiers serrés.'],
+  ['Montées sur pointes, en goblet','3 × 15','Sur une marche si tu veux plus d\u2019amplitude.']]},
+ F:{home:[
+  ['Floor press un bras','4 × 8–10 / bras','Allongé au sol, le coude touche le sol 1 seconde.'],
+  ['Rowing un bras','4 × 10 / bras','Main libre sur une chaise, dos plat.'],
+  ['Développé militaire un bras','3 × 6–8 / bras','Fesses et ventre serrés, bras tendu en haut.'],
+  ['Pullover au sol','3 × 10','Kettlebell à deux mains, bras presque tendus.'],
+  ['Curl + extension triceps enchaînés','2 × 12','Sans élan.']]},
+ G:{home:[
+  ['Minutes impaires : 12 swings à deux mains','10 fois','Fais les 12 swings au début de la minute, repose-toi jusqu\u2019à la minute suivante.'],
+  ['Minutes paires : 6 pompes + 6 goblet squats','10 fois','Même principe : tu enchaînes, puis tu te reposes le reste de la minute.'],
+  ['Planche','2 × 40 s','À la fin, pour le ventre.']]}
 };
-
 var MEALS={
  'Petit-déjeuner · ≈ 450 kcal · 35 g prot':[
   ['Skyr 300 g + 40 g flocons d\u2019avoine + fruits rouges','≈ 400 kcal · 38 g'],
@@ -305,8 +330,12 @@ function bToday(){
  var g=document.getElementById('gosport');if(g)g.onclick=function(){TAB='sport';render()}
 }
 
+var CIR={run:false,n:0,t0:0,sec:0,iv:null};
+function fmtT(x){var m=Math.floor(x/60),y=x%60;return (m<10?'0':'')+m+':'+(y<10?'0':'')+y}
+function circuitCard(){return '<div class="ex"><div class="row"><b style="font-size:18px">Tour <span id="rn">'+CIR.n+'</span> / 5</b><b id="chr" style="font-size:22px;color:var(--ac)">'+fmtT(CIR.sec)+'</b></div><p class="note" style="margin:6px 0 10px">Fais les 9 exercices à la suite, sans pause. Repose-toi 1 à 2 minutes entre les tours. La semaine suivante, ajoute un tour.</p><button class="cta" id="rnd">'+(CIR.run?'Tour terminé ✓':(CIR.n>=5?'Terminé ! Refaire':'Démarrer le circuit'))+'</button></div>'}
+function updCir(){var a=document.getElementById('rn'),b=document.getElementById('rnd'),t=document.getElementById('chr');if(a)a.textContent=CIR.n;if(t)t.textContent=fmtT(CIR.sec);if(b)b.textContent=CIR.run?'Tour terminé ✓':(CIR.n>=5?'Terminé ! Refaire':'Démarrer le circuit')}
 function vSport(){
- var m=S.settings.mode,h='<h1>Sport</h1><p class="sub">3 séances de force + cardio doux + marche. C\u2019est tout.</p>';
+ var m=S.settings.mode,h='<h1>Sport</h1><p class="sub">Un seul kettlebell suffit. 5 séances par semaine, de 25 à 45 minutes.</p>';
  h+='<div class="seg"><button data-m="gym" class="'+(m==='gym'?'act':'')+'">Salle</button><button data-m="home" class="'+(m==='home'?'act':'')+'">Kettlebell (maison)</button></div>';
  h+='<div class="card"><h3>Règles de progression</h3><ul>'+
  '<li>Repos 90 s entre séries. Garde 1–2 répétitions en réserve.</li>'+
@@ -315,13 +344,15 @@ function vSport(){
  '<li>Note ta charge dans la case de chaque exercice.</li>'+
  '<li>Semaine 6, 12, 18, 24 : allège de 30 % (décharge).</li></ul></div>';
  
- if(m==='home')h+='<div class="card"><h3>Kettlebell : comment progresser</h3><ul><li><b>12 à 14 kg, c\u2019est lourd pour les développés et les rowings, léger pour les squats et les swings.</b> Compense avec : descente lente (3 à 4 secondes), pause 1 seconde, une jambe ou un bras à la fois, puis plus de répétitions (jusqu\u2019à 12 à 15).</li><li>« Soulever lourd » : les études (Schoenfeld 2017, Lopez 2021) montrent que le muscle se construit autant avec des charges légères ou lourdes, tant que tu termines tes séries proche de la limite. Les charges lourdes aident surtout la force maximale.</li><li>Ton cas : force progressive + protéines + déficit doux. Pas besoin de soulever « le plus lourd possible ».</li><li>Quand tu fais toutes tes séries au haut de la fourchette, avec 3 secondes de descente, deux semaines de suite : passe à un kettlebell plus lourd.</li><li><b>Achat :</b> 14 kg convient pour commencer. Dans 6 à 8 semaines, un deuxième de 20 kg (ou un kettlebell réglable) servira aux squats et aux swings.</li></ul></div>';
+ if(m==='home')h+='<div class="card"><h3>Kettlebell : comment progresser</h3><ul><li><b>Avec 10 à 12 kg, les développés et les rowings sont déjà durs. Les squats et les swings seront légers assez vite.</b> Compense avec : descente lente (3 à 4 secondes), pause 1 seconde, une jambe ou un bras à la fois, puis plus de répétitions (jusqu\u2019à 12 à 15).</li><li>« Soulever lourd » : les études (Schoenfeld 2017, Lopez 2021) montrent que le muscle se construit autant avec des charges légères ou lourdes, tant que tu termines tes séries proche de la limite. Les charges lourdes aident surtout la force maximale.</li><li>Ton cas : force progressive + protéines + déficit doux. Pas besoin de soulever « le plus lourd possible ».</li><li>Quand tu fais toutes tes séries au haut de la fourchette, avec 3 secondes de descente, deux semaines de suite : passe à un kettlebell plus lourd.</li><li><b>Achat :</b> si tu hésites, prends <b>12 kg</b> : 10 kg sera trop léger en quelques semaines pour les squats et les swings. Dans 6 à 8 semaines, un deuxième de 16 à 20 kg (ou un kettlebell réglable) servira aux squats et aux swings.</li></ul></div>';
  var k=today(),d=day(k);
- ['A','B','C'].forEach(function(s){
+ var TT={A:'Séance A · Jambes et poussée',B:'Séance B · Dos et charnière',C:'Séance C · Corps entier',D:'Séance D · Circuit, 5 tours',E:'Séance E · Bas du corps et fessiers',F:'Séance F · Haut du corps',G:'Séance G · EMOM, 20 min'},DUR={A:45,B:45,C:45,D:25,E:35,F:35,G:25};
+ (m==='gym'?['A','B','C']:['A','B','C','D','E','F','G']).forEach(function(s){
   var list=SEANCES[s][m],open=PLAN[new Date().getDay()][2]===s?' open':'';
-  h+='<details'+open+'><summary><span>Séance '+s+'</span><span class="note">'+list.length+' exercices · ~45 min</span></summary>';
+  h+='<details'+open+'><summary><span>'+TT[s]+'</span><span class="note">~'+DUR[s]+' min</span></summary>';
   list.forEach(function(e,i){var id=m+s+i;
    h+='<div class="ex"><div class="row"><span class="n">'+esc(e[0])+'</span><span class="s">'+esc(e[1])+'</span></div><div class="t">'+esc(e[2])+'</div><input data-l="'+id+'" placeholder="Ta charge / tes reps" value=""></div>'});
+  if(s==='D')h+=circuitCard();
   h+='</details>'});
  h+='<div class="card"><h3>Cardio doux (zone 2)</h3><p class="note" style="margin:0">Allure où tu peux parler en phrases complètes. Marche rapide en pente, vélo ou elliptique, 35–45 min. Ça brûle du gras sans te fatiguer pour les séances de force.</p></div>';
  h+='<div class="card"><h3>Pas</h3><p class="note" style="margin:0">Semaines 1–2 : 8 000 pas par jour. Ensuite 10 000. C\u2019est ce qui fait le plus de différence hors salle.</p></div>';
@@ -329,6 +360,11 @@ function vSport(){
  return h
 }
 function bSport(){
+ var rb=document.getElementById('rnd');
+ if(rb){rb.onclick=function(){
+  if(!CIR.run){CIR.run=true;CIR.n=0;CIR.t0=Date.now();CIR.sec=0;clearInterval(CIR.iv);CIR.iv=setInterval(function(){CIR.sec=Math.floor((Date.now()-CIR.t0)/1000);var e=document.getElementById('chr');if(e)e.textContent=fmtT(CIR.sec)},1000)}
+  else{CIR.n++;if(CIR.n>=5){CIR.run=false;clearInterval(CIR.iv);CIR.sec=Math.floor((Date.now()-CIR.t0)/1000);var d=day(today());d.sess=true;d.c.move=true;d.circuit={n:5,sec:CIR.sec};save()}}
+  updCir()}}
  document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){S.settings.mode=b.dataset.m;save();render()}});
  document.querySelectorAll('[data-l]').forEach(function(i){i.value=S.loads[i.dataset.l]||'';i.oninput=function(){S.loads[i.dataset.l]=i.value;save()}});
  var s=document.getElementById('sessdone');if(s)s.onclick=function(){var d=day(today());d.sess=!d.sess;if(d.sess)d.c.move=true;save();render()}
@@ -539,13 +575,13 @@ function bCook(){
  document.querySelectorAll('[data-qty]').forEach(function(i){fillIng(i.dataset.qty);i.oninput=function(){fillIng(i.dataset.qty);updCook()}});
  document.querySelectorAll('[data-cook]').forEach(function(i){i.oninput=updCook})
 }
-var REMINDERS=[['07:30','Lun,Mer,Ven,Dim','⚖️ Pesée','À jeun, après les toilettes. Ouvre l\'appli, onglet Suivi, +0,1 / -0,1 puis Enregistrer.'],['07:45','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Grand verre d\'eau + petit-déj','Un grand verre d\'eau, puis petit-déj frais (onglet Cuisine, Recettes).'],['10:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1 litre bu à midi.'],['12:15','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Déjeuner : réchauffe ta boîte','Chauffe à cœur. Mange assis, sans écran si possible.'],['15:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🥣 Collation + verre d\'eau','Skyr, œufs durs ou yaourt grec. Pas de grignotage hors collation.'],['17:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1,5 litre bu à 17 h 30.'],['18:00','Lun','🏋️ Séance A','Ouvre l\'onglet Sport : la séance A du jour, avec ton kettlebell.'],['18:00','Mer','🏋️ Séance B','Ouvre l\'onglet Sport : la séance B du jour, avec ton kettlebell.'],['18:00','Ven','🏋️ Séance C','Ouvre l\'onglet Sport : la séance C du jour, avec ton kettlebell.'],['18:00','Mar,Jeu,Sam','🚶 Cardio doux 35 à 40 min','Marche rapide ou vélo, tu dois pouvoir parler. Ou 8 000 à 10 000 pas.'],['19:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Dîner : réchauffe ta boîte','Chauffe à cœur. Pas de deuxième assiette.'],['21:00','Mer,Jeu,Ven,Sam','❄️ Sors les 2 boîtes de demain du congélateur','Mets-les au frigo pour qu\'elles décongèlent cette nuit.'],['21:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','✅ Bilan du soir : une tape','Ouvre l\'appli : Tout bon, Presque ou Raté. C\'est tout.'],['22:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','😴 Au lit avant minuit','7 heures de sommeil minimum : ça aide à perdre du poids.'],['10:00','Sam','🛒 Courses de la semaine','Onglet Cuisine, Courses. Surgelé en premier.'],['10:00','Dim','🍳 Cuisine du dimanche (≈ 2 h 30)','Onglet Cuisine, Recettes. Four 200 °C d\'abord. Pèse les boîtes.'],['20:00','Dim','📈 Bilan de la semaine','Regarde ta courbe de poids (moyenne sur 7 jours), pas le chiffre d\'un jour.']];
+var REMINDERS=[['07:30','Lun,Mer,Ven,Dim','⚖️ Pesée','À jeun, après les toilettes. Ouvre l\'appli, onglet Suivi, +0,1 / -0,1 puis Enregistrer.'],['07:45','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Grand verre d\'eau + petit-déj','Un grand verre d\'eau, puis petit-déj frais (onglet Cuisine, Recettes).'],['10:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1 litre bu à midi.'],['12:15','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Déjeuner : réchauffe ta boîte','Chauffe à cœur. Mange assis, sans écran si possible.'],['15:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🥣 Collation + verre d\'eau','Skyr, œufs durs ou yaourt grec. Pas de grignotage hors collation.'],['17:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','💧 Verre d\'eau','Objectif : 1,5 litre bu à 17 h 30.'],['18:00','Lun','🏋️ Séance A','Ouvre l\'onglet Sport : la séance A du jour, avec ton kettlebell.'],['18:00','Mer','🏋️ Séance B','Ouvre l\'onglet Sport : la séance B du jour, avec ton kettlebell.'],['18:00','Ven','🏋️ Séance C','Ouvre l\'onglet Sport : la séance C du jour, avec ton kettlebell.'],['18:00','Mar','🔥 Séance D : circuit 5 tours','Ouvre l\'onglet Sport : le circuit au kettlebell, 5 tours, 25 minutes.'],['18:00','Jeu','🚶 Cardio doux 35 à 40 min','Marche rapide ou vélo, tu dois pouvoir parler. Ou 8 000 à 10 000 pas.'],['18:00','Sam','🔥 Séance G : EMOM 20 min','Ouvre l\'onglet Sport : 20 minutes, swings les minutes impaires, pompes et squats les paires.'],['19:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','🍱 Dîner : réchauffe ta boîte','Chauffe à cœur. Pas de deuxième assiette.'],['21:00','Mer,Jeu,Ven,Sam','❄️ Sors les 2 boîtes de demain du congélateur','Mets-les au frigo pour qu\'elles décongèlent cette nuit.'],['21:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','✅ Bilan du soir : une tape','Ouvre l\'appli : Tout bon, Presque ou Raté. C\'est tout.'],['22:30','Lun,Mar,Mer,Jeu,Ven,Sam,Dim','😴 Au lit avant minuit','7 heures de sommeil minimum : ça aide à perdre du poids.'],['10:00','Sam','🛒 Courses de la semaine','Onglet Cuisine, Courses. Surgelé en premier.'],['10:00','Dim','🍳 Cuisine du dimanche (≈ 2 h 30)','Onglet Cuisine, Recettes. Four 200 °C d\'abord. Pèse les boîtes.'],['20:00','Dim','📈 Bilan de la semaine','Regarde ta courbe de poids (moyenne sur 7 jours), pas le chiffre d\'un jour.']];
 function vRappels(){
  var h='<h2>Tes rappels</h2><div class="card"><p class="note" style="margin:0 0 8px">Ils sonnent sur ton téléphone via le fichier calendrier (voir comment l\u2019ajouter avec Claude). Tu n\u2019as rien à noter à la main.</p>';
  REMINDERS.forEach(function(r){h+='<div class="meal"><div class="row"><b>'+esc(r[2])+'</b><span class="pill">'+r[0]+'</span></div><span>'+esc(r[1].replace(/Lun,Mar,Mer,Jeu,Ven,Sam,Dim/,'Tous les jours'))+'</span></div>'});
  return h+'</div>'
 }
-function vTrack(){return vWeight()+vRappels()+vSet()+'<p class="note" style="text-align:center">Version : kettlebell 2</p>'}
+function vTrack(){return vWeight()+vRappels()+vSet()+'<p class="note" style="text-align:center">Version : kettlebell 3</p>'}
 function bTrack(){bWeight();bSet()}
 
 function scheduleNative(){
