@@ -545,7 +545,7 @@ function vRappels(){
  REMINDERS.forEach(function(r){h+='<div class="meal"><div class="row"><b>'+esc(r[2])+'</b><span class="pill">'+r[0]+'</span></div><span>'+esc(r[1].replace(/Lun,Mar,Mer,Jeu,Ven,Sam,Dim/,'Tous les jours'))+'</span></div>'});
  return h+'</div>'
 }
-function vTrack(){return vWeight()+vRappels()+vSet()}
+function vTrack(){return vWeight()+vRappels()+vSet()+'<p class="note" style="text-align:center">Version : kettlebell 2</p>'}
 function bTrack(){bWeight();bSet()}
 
 function scheduleNative(){
