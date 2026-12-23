@@ -308,6 +308,14 @@ function vToday(){
  if(dayIdx()===6)h+='<div class="card"><b>🍳 Dimanche : jour de cuisine</b><p class="note" style="margin:4px 0 10px">7 déjeuners et 7 dîners. Prévois environ 2 h 30.</p><button class="cta" id="gocook">Voir le plan</button></div>';
 
  if(!S.settings.ok)h+='<div class="card warn"><b>Règle tes infos</b><br>Taille et âge sont à une valeur par défaut. Va dans Réglages pour que les calories soient justes.</div>';
+ var bt=S.settings.bt||1500,ml=d.wml||0,pw=Math.min(100,Math.round(ml/2500*100));
+ var rest=Math.max(0,2500-ml),inb=ml%bt,nb=Math.floor(ml/bt);
+ h+='<div class="card"><div class="row"><b>💧 Eau</b><span><b>'+(ml/1000).toFixed(2).replace('.',',')+' L</b> / 2,5 L</span></div><div class="bar"><i style="width:'+pw+'%"></i></div>';
+ h+='<p class="note" style="margin:8px 0 10px">'+(rest>0?'Reste '+(rest/1000).toFixed(2).replace('.',',')+' L. ':'Objectif atteint ✅ ')+'Bouteille en cours : '+Math.round(inb/bt*100)+' % bue'+(nb?' · '+nb+' bouteille'+(nb>1?'s':'')+' finie'+(nb>1?'s':''):'')+'.</p>';
+ h+='<div class="seg" style="margin-bottom:10px"><button data-bt="1000" class="'+(bt===1000?'act':'')+'">Bouteille 1 L</button><button data-bt="1500" class="'+(bt===1500?'act':'')+'">Bouteille 1,5 L</button></div>';
+ h+='<p class="note" style="margin:0 0 6px">Tu viens de boire :</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+[[0.25,'¼'],[0.5,'½'],[0.75,'¾'],[1,'1 entière']].map(function(x){return '<button class="ghost" data-wf="'+x[0]+'" style="padding:14px 2px;font-size:'+(x[0]===1?'13':'20')+'px">+ '+x[1]+'</button>'}).join('')+'</div>';
+ h+='<button class="ghost" id="wundo" style="margin-top:8px;width:100%;padding:8px">↶ Annuler le dernier ajout</button></div>';
+
  h+='<div class="card"><div class="row"><div><span class="pill">AU PROGRAMME</span><div class="big">'+esc(p[0])+'</div><div class="note">'+esc(p[1])+'</div></div></div>';
  if(p[2])h+='<button class="cta" id="gosport" style="margin-top:12px">Voir la séance</button>';
  h+='</div>';
@@ -324,6 +332,10 @@ function vToday(){
 }
 function bToday(){
  document.querySelectorAll('[data-c]').forEach(function(el){el.onclick=function(){var d=day(today());d.c[el.dataset.c]=!d.c[el.dataset.c];save();render()}});
+ document.querySelectorAll('[data-bt]').forEach(function(b){b.onclick=function(){S.settings.bt=parseInt(b.dataset.bt,10);save();render()}});
+ document.querySelectorAll('[data-wf]').forEach(function(b){b.onclick=function(){var d=day(today()),bt=S.settings.bt||1500,a=Math.round(parseFloat(b.dataset.wf)*bt);d.wml=(d.wml||0)+a;(d.wh=d.wh||[]).push(a);if(d.wml>=2500)d.c.water=true;save();render()}});
+ var wu=document.getElementById('wundo');if(wu)wu.onclick=function(){var d=day(today());if(d.wh&&d.wh.length){d.wml=Math.max(0,(d.wml||0)-d.wh.pop());if(d.wml<2500)d.c.water=false;save();render()}};
+
  document.querySelectorAll('[data-go]').forEach(function(el){el.onclick=function(){go(el.dataset.go)}});
  document.querySelectorAll('[data-bil]').forEach(function(b){b.onclick=function(){var d=day(today()),v=parseInt(b.dataset.bil,10);d.bil=v;d.c={};if(v>=3)['move','prot','eat'].forEach(function(k){d.c[k]=true});if(v===5)['water','sleep'].forEach(function(k){d.c[k]=true});save();render()}});
  var gc=document.getElementById('gocook');if(gc)gc.onclick=function(){TAB='cook';SUB=dayIdx()===5?'shop':'plan';VIEWW=nextW();render()};
@@ -581,7 +593,7 @@ function vRappels(){
  REMINDERS.forEach(function(r){h+='<div class="meal"><div class="row"><b>'+esc(r[2])+'</b><span class="pill">'+r[0]+'</span></div><span>'+esc(r[1].replace(/Lun,Mar,Mer,Jeu,Ven,Sam,Dim/,'Tous les jours'))+'</span></div>'});
  return h+'</div>'
 }
-function vTrack(){return vWeight()+vRappels()+vSet()+'<p class="note" style="text-align:center">Version : kettlebell 3</p>'}
+function vTrack(){return vWeight()+vRappels()+vSet()+'<p class="note" style="text-align:center">Version : eau 4</p>'}
 function bTrack(){bWeight();bSet()}
 
 function scheduleNative(){
